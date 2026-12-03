@@ -66,6 +66,9 @@ return [
 
     'layout_section' => 'content',
 
+    // Optional sign-in links to another user type's registration page, keyed by the source type.
+    'registration_links' => [],
+
     /*
     |--------------------------------------------------------------------------
     | Account lockout

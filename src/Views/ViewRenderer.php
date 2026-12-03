@@ -40,6 +40,7 @@ class ViewRenderer
             'user_type' => $type,
             'layout' => $type->layoutName($layout),
             'layout_section' => config('javaabu-auth.layout_section', 'content'),
+            'auth_onu' => config('forms.framework') === 'onu',
         ]);
     }
 

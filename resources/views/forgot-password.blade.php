@@ -1,21 +1,17 @@
 @extends($layout)
 
 @section($layout_section)
-    <x-forms::card :title="__('Forgot your password?')" data-auth-page="forgot-password">
-        <div class="flex flex-col gap-4">
-            <p class="text-sm">{{ __('Enter your email address and we will email you a link to choose a new password.') }}</p>
+    <x-auth::card :title="__('Forgot your password?')" :description="__('Enter your email and we’ll send you a link to reset your password.')" data-auth-page="forgot-password">
+        <x-forms::form :action="$urls['password.email']" sign-in summary novalidate>
+            @include('auth::partials.status', ['auth_card' => true])
 
-            @include('auth::partials.status')
+            <x-forms::email :name="$auth_type['username']" :label="__('Email')" required autocomplete="email" inputmode="email" dir="ltr" />
 
-            <x-forms::form :action="$urls['password.email']" class="flex flex-col gap-4">
-                <x-forms::email :name="$auth_type['username']" :label="__('Email address')" required autofocus autocomplete="email" dir="ltr" />
+            <x-forms::submit size="lg" :class="$auth_onu ? 'w-full touch:min-h-11' : 'w-100'">{{ __('Email reset link') }}</x-forms::submit>
 
-                <x-forms::submit class="w-full">{{ __('Email password reset link') }}</x-forms::submit>
-            </x-forms::form>
-
-            <p class="text-center text-sm">
-                <a href="{{ $urls['login'] }}" class="underline">{{ __('Back to log in') }}</a>
+            <p class="{{ $auth_onu ? 'text-center text-sm' : 'text-center small mb-0' }}">
+                <x-auth::link :href="$urls['login']">{{ __('Back to sign in') }}</x-auth::link>
             </p>
-        </div>
-    </x-forms::card>
+        </x-forms::form>
+    </x-auth::card>
 @endsection

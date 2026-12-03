@@ -5,6 +5,8 @@ sidebar_position: 13
 
 Every page ships twice: Blade with [javaabu/forms](https://github.com/Javaabu/forms) components, and Inertia React with [@javaabu/forms](https://github.com/Javaabu/react-forms) and [@javaabu/onu](https://www.npmjs.com/package/@javaabu/onu). Both get the same data and behave the same.
 
+The standalone auth pages share Onu's centered cards, fields and actions. Blade uses the configured `forms.framework`; Bootstrap 6 apps get Bootstrap cards and controls from the same templates. The app provides its outer layout, logo, and theme settings.
+
 ```php
 'views' => env('AUTH_VIEWS', 'blade'), // or 'inertia'; a user type can choose its own with 'views'
 ```
@@ -35,7 +37,9 @@ Every page gets:
 | `status` | The flashed status message, if any |
 | `strings` | React only: the translated strings, keyed as in `Javaabu\Auth\Support\Strings` |
 
-and its own: `can_reset_password`, `can_register` and `can_use_passkeys` (login), `token` and `email` (reset), `email` (verify), `message` (inactive), `profile`, `must_verify_email` and `can_delete_account` (profile), `two_factor`, `passkeys`, `sessions`, `api_tokens` and `plain_text_token` (security; a section is `null` when the type doesn't have it). The TypeScript types are in `@javaabu/auth` (`LoginPageProps`, `SecurityPageProps`, …).
+and its own: `can_reset_password`, `can_register`, `can_use_passkeys` and `alternate_registration_url` (login), `token` and `email` (reset), `email` (verify), `message` (inactive), `profile`, `must_verify_email` and `can_delete_account` (profile), `two_factor`, `passkeys`, `sessions`, `api_tokens` and `plain_text_token` (security; a section is `null` when the type doesn't have it). The TypeScript types are in `@javaabu/auth` (`LoginPageProps`, `SecurityPageProps`, …).
+
+To point the admin sign-in page at public registration, set `'registration_links' => ['admin' => 'user']` in `config/javaabu-auth.php`. The target must have registration enabled and its route registered. A type's own registration takes precedence.
 
 # Blade
 
@@ -58,6 +62,8 @@ The guest pages extend `javaabu-auth.layouts.auth`, the profile and security pag
 
 Override a view with `php artisan vendor:publish --tag=auth-views`, then edit `resources/views/vendor/auth/…`.
 
+The package's default Blade layouts also serve apps that haven't provided their own. The account layout includes the account navigation partial, and the security page includes each section when the user type enables it. For a package update to take effect in an app that has published a view, remove that app's copy.
+
 # Inertia React
 
 Install the Inertia adapter and the npm packages. Blade-only apps skip these; `manifest:check` checks them once `@inertiajs/react` is in `package.json` (or with `--scope=pages`):
@@ -76,6 +82,7 @@ import { createInertiaApp } from "@inertiajs/react";
 import { FormsProvider } from "@javaabu/forms";
 import { inertia } from "@javaabu/forms/inertia";
 import { resolvePage } from "@javaabu/manifest/inertia";
+import { OnuProvider } from "@javaabu/onu";
 import { createRoot } from "react-dom/client";
 
 createInertiaApp({
@@ -83,7 +90,9 @@ createInertiaApp({
   setup({ el, App, props }) {
     createRoot(el).render(
       <FormsProvider router={inertia}>
-        <App {...props} />
+        <OnuProvider>
+          <App {...props} />
+        </OnuProvider>
       </FormsProvider>,
     );
   },

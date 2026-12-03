@@ -12,6 +12,7 @@ sidebar_position: 4
 | `layouts.auth` | `auth::layouts.auth` | Blade layout of the guest pages |
 | `layouts.account` | `auth::layouts.account` | Blade layout of the profile and security pages |
 | `layout_section` | `content` | The section the pages fill |
+| `registration_links` | `[]` | Optional source-to-target user type map for public registration links on sign-in |
 | `max_login_attempts` | `AUTH_MAX_LOGIN_ATTEMPTS` or 5 | Failed logins in a row before an account locks; `null` never locks |
 | `rate_limits.login` | 5 | Login attempts per minute per type, username and IP |
 | `rate_limits.two_factor` | 5 | Codes per minute per user |

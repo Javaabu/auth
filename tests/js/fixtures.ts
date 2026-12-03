@@ -46,4 +46,4 @@ export const accountLinks = [
   { key: "mobile-number", label: "މޮބައިލް ނަންބަރު", url: "/settings/mobile-number", active: false },
 ];
 
-export const page: AuthPageProps = { auth_type: authType, urls, account_links: accountLinks, strings, status: null };
+export const page = { auth_type: authType, urls, account_links: accountLinks, strings, status: null } satisfies AuthPageProps;

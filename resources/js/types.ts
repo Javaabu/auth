@@ -21,34 +21,35 @@ export interface AccountLink {
   active: boolean;
 }
 
-export interface AuthPageProps {
+export interface AuthPageProps<RequiredRoute extends string = never> {
   auth_type: AuthType;
-  urls: AuthUrls;
+  urls: AuthUrls & Record<RequiredRoute, string>;
   account_links: AccountLink[];
   strings: AuthStrings;
   status?: string | null;
 }
 
-export interface LoginPageProps extends AuthPageProps {
+export interface LoginPageProps extends AuthPageProps<"login.store"> {
   can_reset_password: boolean;
   can_register: boolean;
   can_use_passkeys: boolean;
+  alternate_registration_url?: string | null;
 }
 
-export interface ResetPasswordPageProps extends AuthPageProps {
+export interface ResetPasswordPageProps extends AuthPageProps<"password.update"> {
   token: string;
   email: string;
 }
 
-export interface VerifyEmailPageProps extends AuthPageProps {
+export interface VerifyEmailPageProps extends AuthPageProps<"verification.send" | "logout"> {
   email: string;
 }
 
-export interface ConfirmPasswordPageProps extends AuthPageProps {
+export interface ConfirmPasswordPageProps extends AuthPageProps<"password.confirm.store"> {
   can_use_passkeys: boolean;
 }
 
-export interface AccountInactivePageProps extends AuthPageProps {
+export interface AccountInactivePageProps extends AuthPageProps<"logout"> {
   message: string;
 }
 

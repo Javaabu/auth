@@ -1,5 +1,5 @@
 import { Button } from "@javaabu/forms";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { errorMessage, passkeysSupported, registerPasskey, verifyPasskey, type PasskeyResult } from "../lib/webauthn";
 
 export interface PasskeyButtonProps {
@@ -14,12 +14,13 @@ export interface PasskeyButtonProps {
   data?: () => Record<string, unknown>;
   /** Called with the server's JSON answer; defaults to following its `redirect` */
   onSuccess?: (body: unknown) => void;
-  color?: "primary" | "secondary";
+  color?: "primary" | "secondary" | "light";
+  startIcon?: ComponentProps<typeof Button>["startIcon"];
   className?: string;
 }
 
 /** A button that runs a passkey ceremony against the package's endpoints */
-export function PasskeyButton({ mode, optionsUrl, url, label, unsupported, failed, data, onSuccess, color = "secondary", className }: PasskeyButtonProps) {
+export function PasskeyButton({ mode, optionsUrl, url, label, unsupported, failed, data, onSuccess, color = "secondary", startIcon, className }: PasskeyButtonProps) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -61,7 +62,7 @@ export function PasskeyButton({ mode, optionsUrl, url, label, unsupported, faile
 
   return (
     <div className="flex flex-col gap-2" data-passkey-button={mode}>
-      <Button type="button" color={color} className={className} onClick={run} disabled={busy}>
+      <Button type="button" color={color} startIcon={startIcon} className={className} onClick={run} disabled={busy}>
         {label}
       </Button>
       {error ? (

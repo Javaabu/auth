@@ -1,19 +1,23 @@
 @extends($layout)
 
 @section($layout_section)
-    <x-forms::card :title="__('Your account is not active')" data-auth-page="account-inactive">
-        <div class="flex flex-col gap-4">
-            <x-forms::alert type="warning">{{ $message }}</x-forms::alert>
-
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                @isset($urls['password.request'])
-                    <x-forms::link-button :url="$urls['password.request']" color="secondary">{{ __('Reset your password') }}</x-forms::link-button>
-                @endisset
-
-                <x-forms::form :action="$urls['logout']">
-                    <x-forms::submit color="secondary">{{ __('Log out') }}</x-forms::submit>
-                </x-forms::form>
+    <x-auth::card :title="__('Your account is not active')" :description="$message" data-auth-page="account-inactive">
+        <x-slot:media>
+            <div class="{{ $auth_onu ? 'grid size-14 place-items-center rounded-full bg-warning/15 text-warning' : 'd-inline-flex rounded-circle bg-warning-subtle p-3 text-warning-emphasis' }}">
+                <x-forms::icon name="lock" class="size-7" />
             </div>
+        </x-slot:media>
+
+        <div class="{{ $auth_onu ? 'grid gap-2 px-(--card-spacing)' : 'd-grid gap-2' }}">
+            @isset($urls['password.request'])
+                <x-forms::link-button :url="$urls['password.request']" size="lg" :class="$auth_onu ? 'w-full touch:min-h-11' : 'w-100'">
+                    <x-forms::icon name="key" />
+                    {{ __('Reset your password') }}
+                </x-forms::link-button>
+            @endisset
+            <x-forms::form :action="$urls['logout']">
+                <x-forms::submit color="outline-secondary" size="lg" :class="$auth_onu ? 'w-full touch:min-h-11' : 'w-100'">{{ __('Log out') }}</x-forms::submit>
+            </x-forms::form>
         </div>
-    </x-forms::card>
+    </x-auth::card>
 @endsection

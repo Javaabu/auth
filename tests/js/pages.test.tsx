@@ -1,19 +1,21 @@
+import { router } from "@inertiajs/react";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import Login from "../../resources/js/Pages/Login";
 import Security from "../../resources/js/Pages/Settings/Security";
 import TwoFactorChallenge from "../../resources/js/Pages/TwoFactorChallenge";
+import { PasskeyButton } from "../../resources/js/components/PasskeyButton";
 import { page, strings } from "./fixtures";
 
 describe("Login", () => {
   it("renders the form, the passkey button and the links in Dhivehi", () => {
     render(<Login {...page} can_reset_password can_register can_use_passkeys />);
 
-    expect(screen.getByText(strings.log_in_title)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: strings.sign_in })).toBeTruthy();
     expect(document.querySelector('form[action="/login"] input[name="email"]')).toBeTruthy();
     expect(document.querySelector('input[name="email"]')?.getAttribute("dir")).toBe("ltr");
     expect(screen.getByText(strings.log_in_with_passkey)).toBeTruthy();
-    expect(screen.getByText(strings.sign_up).getAttribute("href")).toBe("/register");
+    expect(screen.getByRole("link", { name: strings.register_title }).getAttribute("href")).toBe("/register");
   });
 
   it("shows an error when the browser has no passkeys", () => {
@@ -22,7 +24,34 @@ describe("Login", () => {
     fireEvent.click(screen.getByText(strings.log_in_with_passkey));
 
     expect(screen.getByRole("alert").textContent).toBe(strings.passkeys_unsupported);
-    expect(screen.queryByText(strings.sign_up)).toBeNull();
+    expect(screen.queryByRole("link", { name: strings.register_title })).toBeNull();
+  });
+
+  it("shows the alternate registration URL when the current type cannot register", () => {
+    render(<Login {...page} can_reset_password={false} can_register={false} can_use_passkeys={false} alternate_registration_url="/public/register" />);
+
+    expect(screen.getByText(strings.alternate_registration_prompt, { exact: false })).toBeTruthy();
+    expect(screen.getByRole("link", { name: strings.register_title }).getAttribute("href")).toBe("/public/register");
+  });
+
+  it("renders the configured passkey button color and icon", () => {
+    render(
+      <PasskeyButton
+        mode="verify"
+        optionsUrl="/passkeys/options"
+        url="/passkeys"
+        label={strings.log_in_with_passkey}
+        unsupported={strings.passkeys_unsupported}
+        failed={strings.passkey_login_failed}
+        color="light"
+        startIcon="key"
+      />,
+    );
+
+    const button = screen.getByRole("button", { name: strings.log_in_with_passkey });
+
+    expect(button.getAttribute("data-color")).toBe("light");
+    expect(button.querySelector('[data-icon="key"]')).toBeTruthy();
   });
 
   it("links to alternative login methods", () => {
@@ -50,6 +79,28 @@ describe("TwoFactorChallenge", () => {
 
     expect(document.querySelector('input[name="recovery_code"]')).toBeTruthy();
     expect(document.querySelector('input[name="code"]')).toBeNull();
+  });
+
+  it("shows a challenge-wide server error when the recovery field is active", async () => {
+    const message = "އަލުން ސައިން އިން ކުރޭ.";
+    const visit = vi.spyOn(router, "visit").mockImplementationOnce((_url, options) => {
+      options?.onError?.({ code: message });
+    });
+
+    try {
+      render(<TwoFactorChallenge {...page} />);
+      fireEvent.click(screen.getByText(strings.use_recovery_code));
+      fireEvent.change(screen.getByRole("textbox", { name: strings.recovery_code }), { target: { value: "test-recovery-code" } });
+      fireEvent.click(screen.getByRole("button", { name: strings.continue }));
+
+      expect(await screen.findByText(message, { selector: "[data-slot=field-errors] span" })).toBeTruthy();
+      expect(visit).toHaveBeenCalledWith(
+        page.urls["two-factor.login.store"],
+        expect.objectContaining({ method: "post", data: { recovery_code: "test-recovery-code" } }),
+      );
+    } finally {
+      visit.mockRestore();
+    }
   });
 });
 

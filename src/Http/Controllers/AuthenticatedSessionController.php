@@ -17,12 +17,24 @@ class AuthenticatedSessionController extends Controller
     public function create(Request $request): View|Responsable
     {
         $type = $this->userType($request);
+        $can_register = $type->hasFeature(UserType::REGISTRATION) && $type->hasRoute('register');
 
         return $this->render($request, 'login', [
             'can_reset_password' => $type->hasFeature(UserType::PASSWORD_RESET) && $type->hasRoute('password.request'),
-            'can_register' => $type->hasFeature(UserType::REGISTRATION) && $type->hasRoute('register'),
+            'can_register' => $can_register,
+            'alternate_registration_url' => $can_register ? null : $this->alternateRegistrationUrl($type),
             'can_use_passkeys' => $type->hasFeature(UserType::PASSKEYS) && $type->hasRoute('passkey.login'),
         ]);
+    }
+
+    protected function alternateRegistrationUrl(UserType $type): ?string
+    {
+        $target = config('javaabu-auth.registration_links', [])[$type->name()] ?? null;
+        $registration_type = $target ? (UserTypes::all()[$target] ?? null) : null;
+
+        return $registration_type?->hasFeature(UserType::REGISTRATION) && $registration_type->hasRoute('register')
+            ? $registration_type->route('register')
+            : null;
     }
 
     public function store(LoginRequest $request, AttemptLogin $attempt): Response

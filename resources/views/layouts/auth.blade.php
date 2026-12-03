@@ -8,9 +8,9 @@
     <title>{{ isset($title) ? $title . ' · ' : '' }}{{ config('app.name') }}</title>
     @manifestStyles
 </head>
-<body class="min-h-screen bg-gray-50 text-gray-900">
-    <main class="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-6 px-4 py-12">
-        <p class="text-center text-lg font-semibold">
+<body class="{{ $auth_onu ? 'min-h-svh bg-muted/40 text-foreground' : 'min-vh-100 bg-body-tertiary text-body' }}">
+    <main class="{{ $auth_onu ? 'mx-auto flex min-h-svh w-full max-w-md flex-col justify-center gap-6 px-4 py-12' : 'container col-sm-8 col-md-6 col-lg-4 d-flex min-vh-100 flex-column justify-content-center gap-4 py-5' }}">
+        <p class="{{ $auth_onu ? 'text-center text-lg font-semibold' : 'text-center fs-5 fw-semibold mb-0' }}">
             <a href="{{ url('/') }}">{{ config('app.name') }}</a>
         </p>
 

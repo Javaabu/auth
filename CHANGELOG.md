@@ -11,12 +11,15 @@ All notable changes will be documented in this file. See [docs/upgrading.md](doc
 - Rate limiting, timeboxed password checks, account lockout after failed logins, per-type guest redirects
 - TOTP two-factor authentication with recovery codes, off, optional or required per type, in laravel/fortify's column format
 - Passkeys with laravel/passkeys for every user type: login, password confirmation and management, in one morph table
+- The React `PasskeyButton` accepts an outlined `light` color and a `startIcon` for custom sign-in pages.
 - API authentication with Sanctum, Passport or both: `php artisan auth:install`, `Route::authApiRoutes()` (Sanctum token logins with two-factor), personal access tokens on the security page
 - Profile page (name, email, account deletion) and security page (password, two-factor, passkeys, browser sessions, API tokens)
 - `Route::userAccountActions()`: unlock, reset two-factor, require a new password and log out everywhere, behind `UserAccountPolicy` and permissions registered with javaabu/permissions
 - `LoginMethod` contract and `StartAuthenticatedSession` for alternative login methods (javaabu/mobile-verification)
 - Account navigation links for packages and apps: `UserTypes::accountLink()`, `UserType::accountLink()` / `withoutAccountLink()`, the `account_links` page prop, and `AccountLayout`'s `links`
 - Pages in Blade (javaabu/forms v2) and Inertia React (@javaabu/forms, shipped through javaabu/manifest), with a shared WebAuthn client and components exported as `@javaabu/auth`
+- Shared Onu authentication cards for sign-in, registration, password reset and the other standalone security prompts. Blade also renders the same pages with the Bootstrap 6 Forms framework.
+- `javaabu-auth.registration_links` can link a sign-in page to public registration for another user type.
 - The React pages' npm packages (`@javaabu/forms`, `@javaabu/onu`, React, `@inertiajs/react`) are declared for the pages only, so `manifest:check` doesn't ask Blade apps for them
 - Dhivehi translations; right-to-left pages
 - Optional activity logging with spatie/laravel-activitylog

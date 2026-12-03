@@ -1,19 +1,34 @@
-import { Form, Password, Submit } from "@javaabu/forms";
-import { AuthCard } from "../components/AuthCard";
 import { t } from "../lib/strings";
 import type { AuthPageProps } from "../types";
+import { Form, FormField, PasswordInput, SubmitButton } from "@javaabu/onu";
 
-/** auth::UpdateRequiredPassword */
-export default function UpdateRequiredPassword({ urls, strings }: AuthPageProps) {
+import { AuthCard } from "../components/AuthCard";
+import { submitAuth } from "../lib/submitAuth";
+
+export default function UpdateRequiredPassword({ urls, strings }: AuthPageProps<"password.required.update">) {
   return (
-    <AuthCard title={t(strings, "choose_new_password")} page="update-required-password">
-      <p className="text-sm">{t(strings, "password_update_required")}</p>
-
-      <Form method="PUT" action={urls["password.required.update"]} className="flex flex-col gap-4" summary>
-        <Password name="current_password" label={t(strings, "current_password")} required autoComplete="current-password" dir="ltr" />
-        <Password name="password" label={t(strings, "new_password")} required autoComplete="new-password" dir="ltr" />
-        <Password name="password_confirmation" label={t(strings, "confirm_password")} required autoComplete="new-password" dir="ltr" />
-        <Submit className="w-full">{t(strings, "save_password")}</Submit>
+    <AuthCard
+      title={t(strings, "choose_new_password")}
+      description={t(strings, "password_update_required")}
+      page="update-required-password"
+    >
+      <Form
+        className="gap-5 px-(--card-spacing)"
+        noValidate
+        onSubmit={(values) => submitAuth(urls["password.required.update"], values, { method: "put" })}
+      >
+        <FormField name="current_password" label={t(strings, "current_password")} required>
+          <PasswordInput autoComplete="current-password" />
+        </FormField>
+        <FormField name="password" label={t(strings, "new_password")} required>
+          <PasswordInput autoComplete="new-password" />
+        </FormField>
+        <FormField name="password_confirmation" label={t(strings, "confirm_password")} required>
+          <PasswordInput autoComplete="new-password" />
+        </FormField>
+        <SubmitButton size="lg" className="w-full touch:min-h-11">
+          {t(strings, "save_password")}
+        </SubmitButton>
       </Form>
     </AuthCard>
   );

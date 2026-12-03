@@ -69,6 +69,8 @@ const result = await registerPasskey({ optionsUrl, url, data: { name: "ލެޕް�
 
 The endpoints speak the same JSON as `@laravel/passkeys`, so that client works too.
 
+For a secondary sign-in action, pass `color="light"` for the Onu outline style and `startIcon="key"` for the leading key icon.
+
 # Events
 
 laravel/passkeys fires `PasskeyRegistered`, `PasskeyVerified` and `PasskeyDeleted` (`Laravel\Passkeys\Events`). With activitylog installed, adding and removing are logged.
