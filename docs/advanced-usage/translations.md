@@ -42,3 +42,8 @@ The Dhivehi was written for this release and should be checked by a native speak
 | Last active :time / Last used :time | :time ފަހުން ބޭނުންކުރި | Same wording for both; `:time` is English ("2 hours ago") unless Carbon's locale is Dhivehi |
 | Passkey not recognized. … | މި ޕާސްކީ ނުވަޒަނެއް. … | |
 | Your account is not active | ތިބާގެ އެކައުންޓް ހަރަކާތްތެރިއެއް ނޫން | |
+| Username | ޔޫޒަރނޭމް | Transliterated; the default label for non-email usernames |
+| Phone number / ID card number | ފޯނު ނަންބަރު / އައިޑީ ކާޑު ނަންބަރު | Suggested username labels |
+| I agree to the terms and conditions | ޝަރުތުތަކާ އެއްބަސްވަމެވެ | |
+| Enter your account details to sign in. | ސައިން އިން ވުމަށް އެކައުންޓުގެ މަޢުލޫމާތު ޖައްސަވާ. | Shown for non-email usernames |
+| If the account exists, we have emailed a password reset link. | އެކައުންޓު ހުރިނަމަ، ޕާސްވޯޑް ރީސެޓްކުރާ ލިންކެއް އީމެއިލްކޮށްފީމު. | Shown for non-email usernames |

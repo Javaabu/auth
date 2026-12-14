@@ -25,7 +25,7 @@ All classes are in `Javaabu\Auth`.
 
 # UserType
 
-Setters return the type: `accountLink($key, $label, $route = null, $position = 100)`, `withoutAccountLink($key)`, `model()`, `guard()`, `passwords()`, `routeName()`, `home()`, `views()`, `layouts()`, `username()`, `features()`, `enable(...$features)`, `disable(...$features)`, `twoFactor()`, `maxLoginAttempts()`, `loginMethods()`, `loginMethod()`. `UserType::fromArray($name, $config)` builds one from config.
+Setters return the type: `accountLink($key, $label, $route = null, $position = 100)`, `withoutAccountLink($key)`, `model()`, `guard()`, `passwords()`, `routeName()`, `home()`, `views()`, `layouts()`, `username($column, $label = null, $type = null)` (`$type`: `email`, `tel` or `text`), `features()`, `enable(...$features)`, `disable(...$features)`, `twoFactor()`, `maxLoginAttempts()`, `loginMethods()`, `loginMethod()`. `UserType::fromArray($name, $config)` builds one from config.
 
 | Getter | Returns |
 | --- | --- |
@@ -37,6 +37,9 @@ Setters return the type: `accountLink($key, $label, $route = null, $position = 1
 | `homeUrl(?Model $user = null)` | Where users go after logging in |
 | `viewStack()`, `layoutName($kind = 'auth')` | `blade`/`inertia`, a layout |
 | `usernameColumn()` | `email` by default |
+| `usernameLabel()` | The username field's label, translated: the configured key, or Email for the `email` column and Username otherwise |
+| `usernameInputType()` | `email`, `tel` or `text`: the configured type, or `email` for the `email` column and `text` otherwise |
+| `usernameRules()` | The username's validation rules (`required`, `string`, `max:255`, plus `email` for the `email` column or an email input) |
 | `hasFeature($feature)`, `allFeatures()` | Features (`UserType::REGISTRATION`, `PASSWORD_RESET`, `EMAIL_VERIFICATION`, `PASSWORD_CONFIRMATION`, `PROFILE`, `DELETE_ACCOUNT`, `SESSIONS`, `PASSKEYS`, `API_TOKENS`) |
 | `twoFactorMode()`, `hasTwoFactor()`, `requiresTwoFactor()` | `Enums\TwoFactorModes` (`OFF`, `OPTIONAL`, `REQUIRED`) |
 | `maxLoginAttemptsAllowed()` | `?int` |
@@ -79,7 +82,7 @@ Setters return the type: `accountLink($key, $label, $route = null, $position = 1
 
 - `Support\ApiTokens`: `enabledDrivers()`, `isEnabled()`, `driverFor()`, `supports()`, `create()`, `list()`, `revoke()`
 - `Support\AccountState`: `inactiveMessage($user)`, `isActive($user)`
-- `Support\PageData`: `shared($type)`, `urls($type)`, `accountLinks($type)`, `strings()`
+- `Support\PageData`: `shared($type)` (includes `auth_type.username_field`, see [Pages](../basic-usage/pages.md#props)), `urls($type)`, `accountLinks($type)`, `strings()`
 - `Support\AccountLink`: `key`, `label`, `route`, `position`, `label($type)`, `isAvailableFor($type)`, `toArray($type)`
 - `Support\Strings::ALL`: the React pages' string keys and English text
 - `Support\ActivityLogger`: `isAvailable()`, `EVENTS`

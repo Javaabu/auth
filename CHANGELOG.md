@@ -5,8 +5,7 @@ All notable changes will be documented in this file. See [docs/upgrading.md](doc
 ## 3.0.0 - unreleased
 
 - Configure a translated username label and input type per user type in Blade and React. Registration, profile updates and emailed password reset links support non-email usernames.
-
-- React auth forms use the package’s translations and the configured username column for input names and validation errors. The other standalone pages use @javaabu/forms fields, errors and submit buttons.
+- React auth forms use the package’s translations and the configured username column for input names and validation errors. The other standalone pages use @javaabu/forms fields, errors and submit buttons. The React pages need `@javaabu/onu` 0.3 and `@inertiajs/react` 2.1 or later.
 - User types: any number of kinds of users, each with its own model, guard, password broker, route names, home, view stack, layouts, features, two-factor mode, lockout limit and login methods (`config('javaabu-auth.user_types')`, `UserTypes::register()`)
 - `Route::authRoutes()` registers a type's login, logout, registration, password reset, email verification, password confirmation, two-factor challenge, passkey, account status, required password change, profile and security routes, with Laravel starter kit route names
 - Controllers for every page, overridable from `javaabu-auth.controllers`; actions behind contracts (`CreatesNewUsers`, `ResetsUserPasswords`, `UpdatesUserPasswords`, `UpdatesUserProfileInformation`, `DeletesUsers`); rebindable responses

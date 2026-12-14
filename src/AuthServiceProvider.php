@@ -172,11 +172,11 @@ class AuthServiceProvider extends ServiceProvider
                 // Only the React pages and `@javaabu/auth` imports need these; the Blade scripts import none
                 ->npm([
                     '@javaabu/forms' => 'github:Javaabu/react-forms#next-gen',
-                    '@javaabu/onu' => '^0.2.1',
+                    '@javaabu/onu' => '^0.3.0',
                 ], peer_dependencies: [
                     'react' => '^18.3 || ^19.0',
                     'react-dom' => '^18.3 || ^19.0',
-                    '@inertiajs/react' => '^2.0 || ^3.0',
+                    '@inertiajs/react' => '^2.1 || ^3.0',
                 ], for: 'pages');
         });
     }
