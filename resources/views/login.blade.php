@@ -5,17 +5,11 @@
     @php($registration_url = $can_register ? $urls['register'] : ($alternate_registration_url ?? null))
 
     <div class="{{ $auth_onu ? 'mx-auto grid w-full max-w-sm gap-4' : 'd-grid gap-3' }}" data-auth-page="login">
-        <x-auth::card :title="__('Sign in')" :description="__('Enter your email and password to sign in.')">
+        <x-auth::card :title="__('Sign in')" :description="$auth_type['username_field']['type'] === 'email' ? __('Enter your email and password to sign in.') : __('Enter your account details to sign in.')">
             <x-forms::form :action="$urls['login.store']" sign-in summary data-login-form novalidate>
                 @include('auth::partials.status', ['auth_card' => true])
 
-                <x-forms::email
-                    :name="$auth_type['username']"
-                    :label="__('Email')"
-                    required
-                    :autocomplete="$can_use_passkeys ? 'username webauthn' : 'username'"
-                    inputmode="email"
-                    dir="ltr" />
+                @include('auth::partials.username')
 
                 <x-forms::password
                     name="password"
@@ -72,7 +66,7 @@
             <div class="{{ $classes->classes('sign_in.notice.callout') }}" role="note" data-slot="callout" data-tone="info" data-appearance="bordered">
                 <x-forms::icon name="info" />
                 <div class="{{ $classes->classes('sign_in.notice.description') }}">
-                    {{ __('If you can’t sign in, check your email address first. If the problem persists, contact your administrator.') }}
+                    {{ $auth_type['username_field']['type'] === 'email' ? __('If you can’t sign in, check your email address first. If the problem persists, contact your administrator.') : __('If you can’t sign in, check your details or contact your administrator.') }}
                 </div>
             </div>
         @endif

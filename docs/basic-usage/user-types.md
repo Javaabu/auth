@@ -50,6 +50,22 @@ The first type is the default, used where no route or model says otherwise.
 | `max_login_attempts` | `javaabu-auth.max_login_attempts` | Lock the account after this many failed logins in a row; `null` never locks |
 | `login_methods` | `[]` | [Alternative login methods](../advanced-usage/alternative-login-methods.md) |
 
+# Username field
+
+The `username` option accepts a column name or an array. These two examples configure the same phone field.
+
+```php
+// In a user_types entry
+'username' => ['column' => 'phone', 'label' => 'Phone number', 'type' => 'tel'],
+
+// When registering in code
+$type->username('phone', label: 'Phone number', type: 'tel');
+```
+
+The optional `label` is an English translation key. Both renderers translate it with `__()` in the current locale. Add custom keys to the app's locale JSON files. The optional `type` accepts `email`, `tel` or `text`. The `email` column defaults to Email and an email input. All other columns default to Username and a text input, including `phone` and `id_card`.
+
+Use a unique column on the model's table. Registration, profile updates and password resets require a string up to 255 characters and validate email format for the `email` column or an email input. Add any phone-specific rules in your app. Registration collects only the configured username, so allow a nullable email or customize registration to collect a separate email. Password reset and email verification still need a deliverable email address.
+
 # Features
 
 | Feature | Default | What |

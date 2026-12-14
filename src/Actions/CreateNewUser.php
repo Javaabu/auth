@@ -34,10 +34,7 @@ class CreateNewUser implements CreatesNewUsers
         return [
             'name' => ['required', 'string', 'max:255'],
             $type->usernameColumn() => [
-                'required',
-                'string',
-                'email',
-                'max:255',
+                ...$type->usernameRules(),
                 Rule::unique($user::class, $type->usernameColumn()),
             ],
             'password' => $this->passwordRules(),

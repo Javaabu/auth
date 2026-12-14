@@ -1,16 +1,17 @@
-import { t } from "../lib/strings";
-import type { VerifyEmailPageProps } from "../types";
-import { Form, Icon, SubmitButton } from "@javaabu/onu";
+import { Submit } from "@javaabu/forms";
+import { Icon } from "@javaabu/onu";
 
 import { AuthCard } from "../components/AuthCard";
+import { AuthForm } from "../components/AuthForm";
 import { StatusAlert } from "../components/StatusAlert";
-import { submitAuth } from "../lib/submitAuth";
+import { t } from "../lib/strings";
+import type { VerifyEmailPageProps } from "../types";
 
 export default function VerifyEmail({ urls, strings, status, email }: VerifyEmailPageProps) {
   return (
     <AuthCard
       title={t(strings, "verify_email_title")}
-      description={t(strings, "verify_email_help", { email: `\u2066${email}\u2069` })}
+      description={t(strings, "verify_email_help", { email: `⁦${email}⁩` })}
       page="verify-email"
       media={
         <div className="grid size-14 place-items-center rounded-full bg-primary/10 text-primary">
@@ -20,16 +21,12 @@ export default function VerifyEmail({ urls, strings, status, email }: VerifyEmai
     >
       <div className="grid gap-2 px-(--card-spacing)">
         <StatusAlert status={status} authCard />
-        <Form onSubmit={() => submitAuth(urls["verification.send"], {})}>
-          <SubmitButton size="lg" className="w-full touch:min-h-11">
-            {t(strings, "resend_verification")}
-          </SubmitButton>
-        </Form>
-        <Form onSubmit={() => submitAuth(urls.logout, {})}>
-          <SubmitButton variant="outline" size="lg" className="w-full touch:min-h-11">
-            {t(strings, "log_out")}
-          </SubmitButton>
-        </Form>
+        <AuthForm action={urls["verification.send"]} method="post" className="px-0">
+          <Submit size="lg" className="w-full touch:min-h-11">{t(strings, "resend_verification")}</Submit>
+        </AuthForm>
+        <AuthForm action={urls.logout} method="post" className="px-0">
+          <Submit size="lg" className="w-full touch:min-h-11" color="outline-secondary">{t(strings, "log_out")}</Submit>
+        </AuthForm>
       </div>
     </AuthCard>
   );

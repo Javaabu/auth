@@ -21,12 +21,22 @@ class PageData
     /** @return array<string, mixed> */
     public function shared(UserType $type): array
     {
+        $input_type = $type->usernameInputType();
+
         return [
             'auth_type' => [
                 'name' => $type->name(),
                 'features' => $type->allFeatures(),
                 'two_factor' => $type->twoFactorMode()->value,
                 'username' => $type->usernameColumn(),
+                'username_field' => [
+                    'name' => $type->usernameColumn(),
+                    'label' => $type->usernameLabel(),
+                    'type' => $input_type,
+                    'autocomplete' => $input_type === 'text' ? 'username' : $input_type,
+                    'inputmode' => $input_type,
+                    'dir' => $input_type === 'text' ? 'auto' : 'ltr',
+                ],
                 'login_methods' => array_values(array_map(fn ($method) => [
                     'key' => $method->key(),
                     'label' => $method->label(),

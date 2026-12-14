@@ -70,6 +70,10 @@ class UserType
 
     protected string $username = 'email';
 
+    protected ?string $username_label = null;
+
+    protected ?string $username_input_type = null;
+
     /** @var array<string, bool> */
     protected array $features = self::DEFAULT_FEATURES;
 
@@ -113,7 +117,9 @@ class UserType
                 'home' => $type->home($value),
                 'views' => $type->views($value),
                 'layouts' => $type->layouts($value),
-                'username' => $type->username($value),
+                'username' => is_array($value)
+                    ? $type->username($value['column'], $value['label'] ?? null, $value['type'] ?? null)
+                    : $type->username($value),
                 'features' => $type->features($value),
                 'two_factor' => $type->twoFactor($value),
                 'max_login_attempts' => $type->maxLoginAttempts($value),
@@ -299,9 +305,15 @@ class UserType
     /**
      * The column users log in with
      */
-    public function username(string $username): static
+    public function username(string $username, ?string $label = null, ?string $type = null): static
     {
+        if ($type !== null && ! in_array($type, ['email', 'tel', 'text'], true)) {
+            throw new InvalidArgumentException("Unsupported username input type `{$type}`.");
+        }
+
         $this->username = $username;
+        $this->username_label = $label;
+        $this->username_input_type = $type;
 
         return $this;
     }
@@ -309,6 +321,28 @@ class UserType
     public function usernameColumn(): string
     {
         return $this->username;
+    }
+
+    public function usernameLabel(): string
+    {
+        return __($this->username_label ?? ($this->usernameColumn() === 'email' ? 'Email' : 'Username'));
+    }
+
+    public function usernameInputType(): string
+    {
+        return $this->username_input_type ?? ($this->usernameColumn() === 'email' ? 'email' : 'text');
+    }
+
+    /** @return list<string> */
+    public function usernameRules(): array
+    {
+        $rules = ['required', 'string', 'max:255'];
+
+        if ($this->usernameColumn() === 'email' || $this->usernameInputType() === 'email') {
+            $rules[] = 'email';
+        }
+
+        return $rules;
     }
 
     /**

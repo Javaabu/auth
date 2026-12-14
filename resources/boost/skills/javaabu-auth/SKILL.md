@@ -71,6 +71,10 @@ Route::middleware('auth.type:admin')->prefix('admin')->name('admin.')->group(fun
 
 Route names get the type's `route_name` prefix (`admin.login`, `admin.password.request`, `admin.profile.edit`, `admin.security.edit`). The default `user` type has `route_name` `''`, so its names are `login`, `register`, … as Laravel expects.
 
+## Username field
+
+Set `'username' => ['column' => 'phone', 'label' => 'Phone number', 'type' => 'tel']` or call `$type->username('phone', label: 'Phone number', type: 'tel')`. A plain column string still works. Only `email` defaults to an email input. Every other column defaults to text with the label Username. Use `email`, `tel` or `text` and supply an English translation key. Use `auth_type.username_field` in Blade and React for the translated label, name, type, autocomplete, inputmode and dir. Keep a separate email for emailed resets and verification when logging in by phone.
+
 ## Rules
 
 - Find a type with `UserTypes::get($name)`, `UserTypes::for($user)`, `UserTypes::forGuard($guard)` or `UserTypes::fromRequest($request)`; build URLs with `$type->route('login')` and `$type->homeUrl($user)`, never `route('login')` for a non-default type.

@@ -1,9 +1,10 @@
-import { t } from "../lib/strings";
-import type { AccountInactivePageProps } from "../types";
-import { Form, Icon, LinkButton, SubmitButton } from "@javaabu/onu";
+import { Submit } from "@javaabu/forms";
+import { Icon, LinkButton } from "@javaabu/onu";
 
 import { AuthCard } from "../components/AuthCard";
-import { submitAuth } from "../lib/submitAuth";
+import { AuthForm } from "../components/AuthForm";
+import { t } from "../lib/strings";
+import type { AccountInactivePageProps } from "../types";
 
 export default function AccountInactive({ urls, strings, message }: AccountInactivePageProps) {
   return (
@@ -23,11 +24,9 @@ export default function AccountInactive({ urls, strings, message }: AccountInact
             {t(strings, "reset_your_password")}
           </LinkButton>
         )}
-        <Form onSubmit={() => submitAuth(urls.logout, {})}>
-          <SubmitButton variant="outline" size="lg" className="w-full touch:min-h-11">
-            {t(strings, "log_out")}
-          </SubmitButton>
-        </Form>
+        <AuthForm action={urls.logout} method="post" className="px-0">
+          <Submit size="lg" className="w-full touch:min-h-11" color="outline-secondary">{t(strings, "log_out")}</Submit>
+        </AuthForm>
       </div>
     </AuthCard>
   );

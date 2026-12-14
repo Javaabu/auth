@@ -31,13 +31,21 @@ Every page gets:
 
 | Prop | What |
 | --- | --- |
-| `auth_type` | `{name, features, two_factor, username, login_methods}` |
+| `auth_type` | `{name, features, two_factor, username, username_field, login_methods}` |
 | `urls` | The type's route URLs by name without the prefix: `urls['login.store']`, `urls['profile.edit']`, `urls.home` |
 | `account_links` | The account navigation: `[{key, label, url, active}]` for Profile, Security and links packages added (see [For package authors](../advanced-usage/for-package-authors.md#account-navigation-links)) |
 | `status` | The flashed status message, if any |
 | `strings` | React only: the translated strings, keyed as in `Javaabu\Auth\Support\Strings` |
 
 and its own: `can_reset_password`, `can_register`, `can_use_passkeys` and `alternate_registration_url` (login), `token` and `email` (reset), `email` (verify), `message` (inactive), `profile`, `must_verify_email` and `can_delete_account` (profile), `two_factor`, `passkeys`, `sessions`, `api_tokens` and `plain_text_token` (security; a section is `null` when the type doesn't have it). The TypeScript types are in `@javaabu/auth` (`LoginPageProps`, `SecurityPageProps`, …).
+
+Blade and React use `auth_type.username_field` on login, registration, forgot password, reset password and profile. Its `name` matches `auth_type.username` for submission and errors. For a [configured phone username](./user-types.md#username-field), the English response includes
+
+```json
+{"name":"phone","label":"Phone number","type":"tel","autocomplete":"tel","inputmode":"tel","dir":"ltr"}
+```
+
+Email and telephone inputs use their input type for autocomplete and input mode, with left-to-right text. Text inputs use `autocomplete="username"`, `inputmode="text"` and `dir="auto"`. Passkey-enabled login uses `autocomplete="username webauthn"`.
 
 To point the admin sign-in page at public registration, set `'registration_links' => ['admin' => 'user']` in `config/javaabu-auth.php`. The target must have registration enabled and its route registered. A type's own registration takes precedence.
 
@@ -74,13 +82,14 @@ npm install @javaabu/forms@github:Javaabu/react-forms#next-gen @javaabu/onu @ine
 php artisan manifest:check
 ```
 
-Resolve package pages with javaabu/manifest, and submit forms as Inertia visits:
+Resolve package pages with javaabu/manifest, and submit forms as Inertia visits. @javaabu/forms submits the forms and keeps their validation errors and processing state; Onu displays them:
 
 ```tsx
 // resources/js/app.tsx
-import { createInertiaApp } from "@inertiajs/react";
-import { FormsProvider } from "@javaabu/forms";
-import { inertia } from "@javaabu/forms/inertia";
+import { createInertiaApp, Link } from "@inertiajs/react";
+import { FormsProvider, mergeAdapters } from "@javaabu/forms";
+import { inertia, inertiaLinks } from "@javaabu/forms/inertia";
+import { onu } from "@javaabu/forms/onu";
 import { resolvePage } from "@javaabu/manifest/inertia";
 import { OnuProvider } from "@javaabu/onu";
 import { createRoot } from "react-dom/client";
@@ -89,15 +98,21 @@ createInertiaApp({
   resolve: (name) => resolvePage(name, import.meta.glob("./pages/**/*.tsx")),
   setup({ el, App, props }) {
     createRoot(el).render(
-      <FormsProvider router={inertia}>
-        <OnuProvider>
+      <OnuProvider linkComponent={Link}>
+        <FormsProvider ui={mergeAdapters(onu, inertiaLinks)} router={inertia}>
           <App {...props} />
-        </OnuProvider>
-      </FormsProvider>,
+        </FormsProvider>
+      </OnuProvider>,
     );
   },
 });
 ```
+
+The React sign-in, registration and password reset forms use the page’s translated `strings` for their headings, labels, links and actions. To customize the wording, override the English keys from `Javaabu\Auth\Support\Strings` in your app’s locale JSON file.
+
+These forms submit the input under `auth_type.username` and show validation errors for that same column. The reset page still receives its prefilled value in the `email` prop and locks the field when that value is present.
+
+The other standalone React pages use the same `FormsProvider` for field errors and submit progress. Keep the Onu adapter enabled for the card controls.
 
 The pages render their content only; wrap them in your layout with Inertia's persistent layouts, for example in `resolve`:
 

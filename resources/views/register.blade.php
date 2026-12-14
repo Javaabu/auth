@@ -4,7 +4,7 @@
     <x-auth::card :title="__('Create an account')" :description="__('Fill in your details to get started.')" data-auth-page="register">
         <x-forms::form :action="$urls['register.store']" sign-in summary novalidate>
             <x-forms::text name="name" :label="__('Full name')" required autocomplete="name" maxlength="255" dir="auto" />
-            <x-forms::email :name="$auth_type['username']" :label="__('Email')" required autocomplete="email" inputmode="email" dir="ltr" />
+            @include('auth::partials.username')
             <x-forms::password name="password" :label="__('Password')" required autocomplete="new-password" dir="ltr" toggleable />
             <x-forms::password name="password_confirmation" :label="__('Confirm password')" required autocomplete="new-password" dir="ltr" toggleable />
 

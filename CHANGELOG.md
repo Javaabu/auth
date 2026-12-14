@@ -4,6 +4,9 @@ All notable changes will be documented in this file. See [docs/upgrading.md](doc
 
 ## 3.0.0 - unreleased
 
+- Configure a translated username label and input type per user type in Blade and React. Registration, profile updates and emailed password reset links support non-email usernames.
+
+- React auth forms use the package’s translations and the configured username column for input names and validation errors. The other standalone pages use @javaabu/forms fields, errors and submit buttons.
 - User types: any number of kinds of users, each with its own model, guard, password broker, route names, home, view stack, layouts, features, two-factor mode, lockout limit and login methods (`config('javaabu-auth.user_types')`, `UserTypes::register()`)
 - `Route::authRoutes()` registers a type's login, logout, registration, password reset, email verification, password confirmation, two-factor challenge, passkey, account status, required password change, profile and security routes, with Laravel starter kit route names
 - Controllers for every page, overridable from `javaabu-auth.controllers`; actions behind contracts (`CreatesNewUsers`, `ResetsUserPasswords`, `UpdatesUserPasswords`, `UpdatesUserProfileInformation`, `DeletesUsers`); rebindable responses
@@ -18,6 +21,7 @@ All notable changes will be documented in this file. See [docs/upgrading.md](doc
 - `LoginMethod` contract and `StartAuthenticatedSession` for alternative login methods (javaabu/mobile-verification)
 - Account navigation links for packages and apps: `UserTypes::accountLink()`, `UserType::accountLink()` / `withoutAccountLink()`, the `account_links` page prop, and `AccountLayout`'s `links`
 - Pages in Blade (javaabu/forms v2) and Inertia React (@javaabu/forms, shipped through javaabu/manifest), with a shared WebAuthn client and components exported as `@javaabu/auth`
+- The React pages submit through @javaabu/forms' `Form` (Inertia's `<Form>` with the Inertia router) and use its sign-in, registration and password reset forms; Onu only displays them
 - Shared Onu authentication cards for sign-in, registration, password reset and the other standalone security prompts. Blade also renders the same pages with the Bootstrap 6 Forms framework.
 - `javaabu-auth.registration_links` can link a sign-in page to public registration for another user type.
 - The React pages' npm packages (`@javaabu/forms`, `@javaabu/onu`, React, `@inertiajs/react`) are declared for the pages only, so `manifest:check` doesn't ask Blade apps for them

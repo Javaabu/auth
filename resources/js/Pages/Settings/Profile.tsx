@@ -1,7 +1,8 @@
-import { Alert, Card, Email, Form, Password, Submit, Text } from "@javaabu/forms";
+import { Alert, Card, Form, Input, Password, Submit, Text } from "@javaabu/forms";
 import { AccountLayout } from "../../components/AccountLayout";
 import { StatusAlert } from "../../components/StatusAlert";
 import { confirmSubmit } from "../../lib/confirm";
+import { usernameField } from "../../lib/authFields";
 import { t } from "../../lib/strings";
 import type { ProfilePageProps } from "../../types";
 
@@ -14,7 +15,7 @@ export default function Profile({ auth_type, urls, strings, account_links, statu
       <Card title={t(strings, "profile_information")}>
         <Form method="PATCH" action={urls["profile.update"]} model={profile} className="flex flex-col gap-4" data-profile-form>
           <Text name="name" label={t(strings, "name")} required maxLength={255} autoComplete="name" dir="auto" />
-          <Email name={auth_type.username} label={t(strings, "email")} required autoComplete="email" dir="ltr" />
+          <Input {...usernameField(auth_type.username_field)} required />
 
           {must_verify_email ? <Alert type="warning">{t(strings, "email_unverified")}</Alert> : null}
 

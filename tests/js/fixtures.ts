@@ -8,6 +8,7 @@ export const authType: AuthType = {
   features: { registration: true, passkeys: true },
   two_factor: "optional",
   username: "email",
+  username_field: { name: "email", label: strings.email_label, type: "email", autocomplete: "email", inputmode: "email", dir: "ltr" },
   login_methods: [],
 };
 

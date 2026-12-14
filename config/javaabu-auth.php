@@ -22,7 +22,7 @@ return [
     |   home                path, route name or closure: where users go after logging in
     |   views               `blade` or `inertia`; defaults to javaabu-auth.views
     |   layouts             ['auth' => …, 'account' => …] Blade layouts; default to javaabu-auth.layouts
-    |   username            the column users log in with
+    |   username            the login column or ['column' => 'phone', 'label' => 'Phone number', 'type' => 'tel']
     |   features            turn features on or off, see Javaabu\Auth\UserType::DEFAULT_FEATURES
     |   two_factor          `off`, `optional` or `required`
     |   max_login_attempts  lock the account after this many failed logins in a row

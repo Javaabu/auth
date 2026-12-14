@@ -4,6 +4,14 @@ export interface AuthType {
   features: Record<string, boolean>;
   two_factor: "off" | "optional" | "required";
   username: string;
+  username_field: {
+    name: string;
+    label: string;
+    type: "email" | "tel" | "text";
+    autocomplete: "email" | "tel" | "username";
+    inputmode: "email" | "tel" | "text";
+    dir: "ltr" | "auto";
+  };
   login_methods: { key: string; label: string; url: string }[];
 }
 

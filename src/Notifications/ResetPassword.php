@@ -29,7 +29,9 @@ class ResetPassword extends BaseResetPassword
 
         return $type->route('password.reset', [
             'token' => $this->token,
-            'email' => $notifiable->getEmailForPasswordReset(),
+            $type->usernameColumn() => $type->usernameColumn() === 'email'
+                ? $notifiable->getEmailForPasswordReset()
+                : $notifiable->getAttribute($type->usernameColumn()),
         ]);
     }
 }

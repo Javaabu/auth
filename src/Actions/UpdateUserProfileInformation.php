@@ -19,10 +19,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
         Validator::make($input, [
             'name' => ['required', 'string', 'max:255'],
             $username => [
-                'required',
-                'string',
-                'email',
-                'max:255',
+                ...$type->usernameRules(),
                 Rule::unique($user::class, $username)->ignore($user->getKey(), $user->getKeyName()),
             ],
         ])->validate();

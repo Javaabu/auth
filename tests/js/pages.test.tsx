@@ -1,6 +1,11 @@
-import { router } from "@inertiajs/react";
+import { FormsProvider } from "@javaabu/forms";
+import { onu } from "@javaabu/forms/onu";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import ConfirmPassword from "../../resources/js/Pages/ConfirmPassword";
+import ForgotPassword from "../../resources/js/Pages/ForgotPassword";
+import Register from "../../resources/js/Pages/Register";
+import ResetPassword from "../../resources/js/Pages/ResetPassword";
 import Login from "../../resources/js/Pages/Login";
 import Security from "../../resources/js/Pages/Settings/Security";
 import TwoFactorChallenge from "../../resources/js/Pages/TwoFactorChallenge";
@@ -14,8 +19,11 @@ describe("Login", () => {
     expect(screen.getByRole("heading", { name: strings.sign_in })).toBeTruthy();
     expect(document.querySelector('form[action="/login"] input[name="email"]')).toBeTruthy();
     expect(document.querySelector('input[name="email"]')?.getAttribute("dir")).toBe("ltr");
+    expect(screen.getByText(strings.remember_me)).toBeTruthy();
+    expect(screen.getByText(strings.forgot_password_link)).toBeTruthy();
+    expect(screen.getByText(strings.or)).toBeTruthy();
     expect(screen.getByText(strings.log_in_with_passkey)).toBeTruthy();
-    expect(screen.getByRole("link", { name: strings.register_title }).getAttribute("href")).toBe("/register");
+    expect(document.querySelector('a[href="/register"]')).toBeTruthy();
   });
 
   it("shows an error when the browser has no passkeys", () => {
@@ -24,7 +32,7 @@ describe("Login", () => {
     fireEvent.click(screen.getByText(strings.log_in_with_passkey));
 
     expect(screen.getByRole("alert").textContent).toBe(strings.passkeys_unsupported);
-    expect(screen.queryByRole("link", { name: strings.register_title })).toBeNull();
+    expect(document.querySelector('a[href="/register"]')).toBeNull();
   });
 
   it("shows the alternate registration URL when the current type cannot register", () => {
@@ -69,6 +77,76 @@ describe("Login", () => {
   });
 });
 
+describe("Auth forms", () => {
+  const props = {
+    ...page,
+    auth_type: {
+      ...page.auth_type,
+      username: "id_card",
+      username_field: { name: "id_card", label: "އައިޑީ ކާޑު ނަންބަރު", type: "text", autocomplete: "username", inputmode: "text", dir: "auto" },
+    },
+  } as const;
+
+  it.each([
+    ["login", <Login {...props} can_register can_reset_password can_use_passkeys={false} />, strings.sign_in_details],
+    ["register", <Register {...props} />, strings.register_description],
+    ["forgot", <ForgotPassword {...props} />, strings.forgot_details],
+    ["reset", <ResetPassword {...props} token="token" email="" />, strings.reset_description],
+  ] as const)("submits the configured column and displays its errors on %s", (_, component, description) => {
+    const message = "މި ކާޑު ނަންބަރެއް ނުފެނުނު.";
+    render(<FormsProvider ui={onu} errors={{ id_card: message, email: "unused" }}>{component}</FormsProvider>);
+
+    const input = screen.getByRole<HTMLInputElement>("textbox", { name: new RegExp(props.auth_type.username_field.label) });
+    expect(input.type).toBe("text");
+    expect(input.dir).toBe("auto");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByText(message, { selector: "[data-slot=field-errors] span" })).toBeTruthy();
+    expect(screen.queryByText("unused")).toBeNull();
+    expect(screen.getByText(description)).toBeTruthy();
+
+    fireEvent.change(input, { target: { value: "A123456" } });
+    const data = new FormData(input.form!);
+    expect(data.get("id_card")).toBe("A123456");
+    expect(data.has("email")).toBe(false);
+  });
+
+  it("keeps a prefilled phone number read-only and uses the page's submit label", () => {
+    render(
+      <ResetPassword
+        {...page}
+        auth_type={{
+          ...page.auth_type,
+          username: "contact",
+          username_field: { name: "contact", label: "ފޯނު ނަންބަރު", type: "tel", autocomplete: "tel", inputmode: "tel", dir: "ltr" },
+        }}
+        strings={{ ...strings, reset_password: "ޕާސްވޯޑް ސޭވްކުރޭ" }}
+        token="secret"
+        email="7771234"
+      />,
+    );
+
+    const input = screen.getByRole<HTMLInputElement>("textbox", { name: /ފޯނު ނަންބަރު/ });
+    expect(input.type).toBe("tel");
+    expect(input.inputMode).toBe("tel");
+    expect(input.autocomplete).toBe("tel");
+    expect(input.readOnly).toBe(true);
+    expect(new FormData(input.form!).get("contact")).toBe("7771234");
+    expect(screen.getByRole("button", { name: "ޕާސްވޯޑް ސޭވްކުރޭ" })).toBeTruthy();
+  });
+
+  it("shows the provider's password error on the confirmation page", () => {
+    const message = "ޕާސްވޯޑް ރަނގަޅެއް ނޫން.";
+    render(
+      <FormsProvider ui={onu} errors={{ password: message }}>
+        <ConfirmPassword {...page} urls={{ ...page.urls, "password.confirm.store": "/confirm" }} can_use_passkeys={false} />
+      </FormsProvider>,
+    );
+
+    expect(screen.getByText(message, { selector: "[data-slot=field-errors] span" })).toBeTruthy();
+    expect(document.activeElement?.getAttribute("autocomplete")).toBe("current-password");
+  });
+});
+
 describe("TwoFactorChallenge", () => {
   it("switches between the code and a recovery code", () => {
     render(<TwoFactorChallenge {...page} />);
@@ -81,26 +159,18 @@ describe("TwoFactorChallenge", () => {
     expect(document.querySelector('input[name="code"]')).toBeNull();
   });
 
-  it("shows a challenge-wide server error when the recovery field is active", async () => {
+  it("shows a challenge-wide server error when the recovery field is active", () => {
     const message = "އަލުން ސައިން އިން ކުރޭ.";
-    const visit = vi.spyOn(router, "visit").mockImplementationOnce((_url, options) => {
-      options?.onError?.({ code: message });
-    });
 
-    try {
-      render(<TwoFactorChallenge {...page} />);
-      fireEvent.click(screen.getByText(strings.use_recovery_code));
-      fireEvent.change(screen.getByRole("textbox", { name: strings.recovery_code }), { target: { value: "test-recovery-code" } });
-      fireEvent.click(screen.getByRole("button", { name: strings.continue }));
+    render(
+      <FormsProvider ui={onu} errors={{ code: message }}>
+        <TwoFactorChallenge {...page} />
+      </FormsProvider>,
+    );
+    fireEvent.click(screen.getByText(strings.use_recovery_code));
 
-      expect(await screen.findByText(message, { selector: "[data-slot=field-errors] span" })).toBeTruthy();
-      expect(visit).toHaveBeenCalledWith(
-        page.urls["two-factor.login.store"],
-        expect.objectContaining({ method: "post", data: { recovery_code: "test-recovery-code" } }),
-      );
-    } finally {
-      visit.mockRestore();
-    }
+    expect(document.querySelector('input[name="recovery_code"]')).toBeTruthy();
+    expect(screen.getByText(message, { selector: "[data-slot=field-errors] span" })).toBeTruthy();
   });
 });
 

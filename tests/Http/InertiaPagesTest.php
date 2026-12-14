@@ -52,8 +52,30 @@ class InertiaPagesTest extends TestCase
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component($component, false)
                 ->has('auth_type.name')
+                ->where('auth_type.username_field.type', 'email')
+                ->where('auth_type.username_field.label', 'Email')
                 ->where('urls', fn ($urls) => isset($urls['login.store'], $urls['home']))
                 ->has('strings.log_in'));
+    }
+
+    #[Test]
+    public function it_shares_the_translated_username_field_on_both_types(): void
+    {
+        foreach (['user' => '', 'admin' => '/admin'] as $name => $prefix) {
+            UserTypes::get($name)->username('phone', label: 'Phone number', type: 'tel');
+            $this->app->setLocale('dv');
+            $this->get($prefix . '/login')
+                ->assertInertia(fn (AssertableInertia $page) => $page
+                    ->where('auth_type.username', 'phone')
+                    ->where('auth_type.username_field', [
+                        'name' => 'phone',
+                        'label' => 'ފޯނު ނަންބަރު',
+                        'type' => 'tel',
+                        'autocomplete' => 'tel',
+                        'inputmode' => 'tel',
+                        'dir' => 'ltr',
+                    ]));
+        }
     }
 
     #[Test]

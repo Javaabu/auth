@@ -1,0 +1,10 @@
+packages:
+  - "."
+
+# TEMPORARY: test the pages against the unreleased @javaabu/onu, @javaabu/forms and
+# @javaabu/i18n in the sibling checkouts (branch local-skeleton). Delete this file
+# before release and run `pnpm install` once the versions are published.
+overrides:
+  "@javaabu/onu": "link:../onu/packages/onu"
+  "@javaabu/forms": "link:../react-forms"
+  "@javaabu/i18n": "link:../i18n"

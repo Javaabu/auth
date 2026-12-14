@@ -32,7 +32,7 @@ class NewPasswordController extends Controller
 
         $request->validate([
             'token' => ['required', 'string'],
-            $username => ['required', 'string', 'email'],
+            $username => $type->usernameRules(),
             'password' => ['required', 'string'],
         ]);
 

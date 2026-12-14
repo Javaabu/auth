@@ -1,20 +1,17 @@
-import { t } from "../lib/strings";
-import type { AuthPageProps } from "../types";
-import { RegisterForm } from "@javaabu/onu";
+import { RegisterForm } from "@javaabu/forms/onu";
 
-import { submitAuth } from "../lib/submitAuth";
+import { authLabels, usernameField } from "../lib/authFields";
+import type { AuthPageProps } from "../types";
 
 export default function Register({ auth_type, urls, strings }: AuthPageProps<"register.store">) {
   return (
     <RegisterForm
       headingLevel={1}
-      title={t(strings, "register_title")}
+      username={usernameField(auth_type.username_field)}
+      labels={authLabels(strings, auth_type.username_field.type)}
       signInHref={urls.login}
       data-auth-page="register"
       formProps={{ action: urls["register.store"], method: "post", noValidate: true }}
-      onSubmit={({ name, email, password, password_confirmation }) =>
-        submitAuth(urls["register.store"], { name, email, password, password_confirmation }, { username: auth_type.username })
-      }
     />
   );
 }

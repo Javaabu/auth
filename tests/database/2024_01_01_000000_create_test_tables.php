@@ -12,6 +12,7 @@ return new class extends Migration
         foreach (['users', 'admins'] as $table) {
             Schema::create($table, function (Blueprint $table) {
                 UserSchema::columns($table);
+                $table->string('phone')->nullable()->unique();
             });
         }
 

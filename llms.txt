@@ -26,7 +26,7 @@ Paths are relative to this file. In a project, that's vendor/javaabu/auth/.
 - [Requirements](docs/requirements.md): PHP, Laravel, dependencies and optional packages
 - [Installation & Setup](docs/installation-and-setup.md): install, auth:install, the model and table, one and several user types, layouts, publishing, the session driver
 - [Upgrading from v2](docs/upgrading.md): config, models, controllers, routes, middleware, views and events that changed
-- [User types](docs/basic-usage/user-types.md): every option and feature, registering in code, finding a type
+- [User types](docs/basic-usage/user-types.md): every option and feature, username labels and input types, registering in code, finding a type
 - [Routes](docs/basic-usage/routes.md): Route::authRoutes() options and every route with its name
 - [Middleware](docs/basic-usage/middleware.md): auth.type, auth.guest, auth.active, auth.verified, auth.password-updated, auth.two-factor, auth.password.confirm, auth.user-type
 - [The user model](docs/basic-usage/user-models.md): the base model, each trait and contract, account status, lockout, required password changes

@@ -23,7 +23,7 @@ class PasswordResetLinkController extends Controller
         $username = $type->usernameColumn();
 
         $request->validate([
-            $username => ['required', 'string', 'email'],
+            $username => $type->usernameRules(),
         ]);
 
         $user = $type->findByUsername((string) $request->input($username));
@@ -39,7 +39,9 @@ class PasswordResetLinkController extends Controller
         }
 
         // The same answer whether or not the account exists, so the form can't be used to find accounts
-        $message = __('If an account with that email exists, we have emailed a password reset link.');
+        $message = $type->usernameInputType() === 'email'
+            ? __('If an account with that email exists, we have emailed a password reset link.')
+            : __('If the account exists, we have emailed a password reset link.');
 
         if ($request->wantsJson()) {
             return new JsonResponse(['message' => $message]);

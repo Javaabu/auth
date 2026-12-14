@@ -12,7 +12,7 @@
             <x-forms::form method="PATCH" :action="$urls['profile.update']" :model="$profile" class="flex flex-col gap-4" data-profile-form>
                 <x-forms::text name="name" :label="__('Name')" required maxlength="255" autocomplete="name" dir="auto" />
 
-                <x-forms::email :name="$auth_type['username']" :label="__('Email address')" required autocomplete="email" dir="ltr" />
+                @include('auth::partials.username')
 
                 @if($must_verify_email)
                     <x-forms::alert type="warning">

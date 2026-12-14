@@ -1,15 +1,11 @@
-import { t } from "../lib/strings";
-import type { AuthPageProps } from "../types";
-import { Button, FieldErrors, Form, FormField, Icon, LinkButton, SubmitButton, TextInput, useFieldErrors } from "@javaabu/onu";
+import { Errors, Submit, Text } from "@javaabu/forms";
+import { Button, Icon, LinkButton } from "@javaabu/onu";
 import { useState } from "react";
 
 import { AuthCard } from "../components/AuthCard";
-import { submitAuth } from "../lib/submitAuth";
-
-function OtherMethodErrors({ recovery }: { recovery: boolean }) {
-  const errors = useFieldErrors(recovery ? "code" : "recovery_code");
-  return errors.length ? <FieldErrors errors={errors} /> : null;
-}
+import { AuthForm } from "../components/AuthForm";
+import { t } from "../lib/strings";
+import type { AuthPageProps } from "../types";
 
 export default function TwoFactorChallenge({ urls, strings }: AuthPageProps<"two-factor.login.store" | "login">) {
   const [recovery, setRecovery] = useState(false);
@@ -25,27 +21,16 @@ export default function TwoFactorChallenge({ urls, strings }: AuthPageProps<"two
         </div>
       }
     >
-      <Form
-        key={recovery ? "recovery" : "code"}
-        className="gap-5 px-(--card-spacing)"
-        noValidate
-        onSubmit={(values) => submitAuth(urls["two-factor.login.store"], values)}
-      >
+      <AuthForm key={recovery ? "recovery" : "code"} action={urls["two-factor.login.store"]} method="post">
         {recovery ? (
-          <FormField name="recovery_code" label={t(strings, "recovery_code")} required>
-            <TextInput autoFocus autoComplete="off" spellCheck={false} dir="ltr" />
-          </FormField>
+          <Text name="recovery_code" label={t(strings, "recovery_code")} required autoFocus autoComplete="off" spellCheck={false} dir="ltr" />
         ) : (
-          <FormField name="code" label={t(strings, "code")} required>
-            <TextInput autoFocus autoComplete="one-time-code" inputMode="numeric" maxLength={6} dir="ltr" />
-          </FormField>
+          <Text name="code" label={t(strings, "code")} required autoFocus autoComplete="one-time-code" inputMode="numeric" maxLength={6} dir="ltr" />
         )}
 
-        <OtherMethodErrors recovery={recovery} />
+        <Errors firstOnly={false} name={recovery ? "code" : "recovery_code"} />
 
-        <SubmitButton size="lg" className="w-full touch:min-h-11">
-          {t(strings, "continue")}
-        </SubmitButton>
+        <Submit size="lg" className="w-full touch:min-h-11">{t(strings, "continue")}</Submit>
 
         <div className="grid gap-2 border-t pt-4">
           <Button
@@ -61,7 +46,7 @@ export default function TwoFactorChallenge({ urls, strings }: AuthPageProps<"two
             {t(strings, "back_to_sign_in")}
           </LinkButton>
         </div>
-      </Form>
+      </AuthForm>
     </AuthCard>
   );
 }
