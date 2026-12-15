@@ -2,7 +2,7 @@ packages:
   - "."
 
 # TEMPORARY: test the pages against the unreleased @javaabu/onu, @javaabu/forms and
-# @javaabu/i18n in the sibling checkouts. Use local-skeleton for Onu and next-gen
+# @javaabu/i18n in the sibling checkouts. Use main for Onu and next-gen
 # for react-forms and i18n. Delete this file before release and run
 # `pnpm install` once the versions are published.
 overrides:
